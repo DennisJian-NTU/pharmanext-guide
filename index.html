@@ -1,0 +1,546 @@
+<title>PharmaNext 工具包</title>
+<style>
+  :root {
+    --bg: #f6f5f1;
+    --surface: #ffffff;
+    --surface-2: #f0efe9;
+    --ink: #1e2420;
+    --ink-muted: #55605a;
+    --ink-faint: #8b948d;
+    --accent: #2e6350;
+    --accent-strong: #204a3b;
+    --accent-soft: #e4eee8;
+    --warn: #9c5b12;
+    --warn-soft: #fbf0de;
+    --warn-border: #e6cc9e;
+    --danger: #8b3a3a;
+    --danger-soft: #fbeaea;
+    --danger-border: #e6bcbc;
+    --border: #e1dfd6;
+    --border-strong: #cfccc0;
+    --shadow: 0 1px 2px rgba(30, 36, 32, 0.04), 0 6px 20px rgba(30, 36, 32, 0.05);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #12211b;
+      --surface: #182a22;
+      --surface-2: #1e332a;
+      --ink: #edefea;
+      --ink-muted: #a9b6ae;
+      --ink-faint: #78877f;
+      --accent: #6fbe9c;
+      --accent-strong: #8fd4b3;
+      --accent-soft: #1f3a2f;
+      --warn: #e0a855;
+      --warn-soft: #2e2517;
+      --warn-border: #4a3a20;
+      --danger: #e08585;
+      --danger-soft: #35201f;
+      --danger-border: #513030;
+      --border: #2a3a32;
+      --border-strong: #3a4c42;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #12211b;
+    --surface: #182a22;
+    --surface-2: #1e332a;
+    --ink: #edefea;
+    --ink-muted: #a9b6ae;
+    --ink-faint: #78877f;
+    --accent: #6fbe9c;
+    --accent-strong: #8fd4b3;
+    --accent-soft: #1f3a2f;
+    --warn: #e0a855;
+    --warn-soft: #2e2517;
+    --warn-border: #4a3a20;
+    --danger: #e08585;
+    --danger-soft: #35201f;
+    --danger-border: #513030;
+    --border: #2a3a32;
+    --border-strong: #3a4c42;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 8px 24px rgba(0, 0, 0, 0.25);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3 {
+    font-family: "Noto Serif TC", "Songti TC", serif;
+    text-wrap: balance;
+    color: var(--ink);
+    margin: 0;
+  }
+
+  .mono {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  a { color: var(--accent-strong); }
+
+  a:focus-visible, button:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* nav */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 14px 24px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .wordmark {
+    font-family: "Noto Serif TC", serif;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .navlinks {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    font-size: 13.5px;
+  }
+  .navlinks a {
+    color: var(--ink-muted);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    padding-bottom: 2px;
+  }
+  .navlinks a:hover { color: var(--accent-strong); border-bottom-color: var(--accent); }
+
+  main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 24px 100px;
+  }
+
+  section { scroll-margin-top: 64px; }
+
+  .eyebrow {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 8px;
+  }
+
+  .hero h1 { font-size: 30px; line-height: 1.3; margin-bottom: 10px; }
+  .hero .sub {
+    color: var(--ink-muted);
+    font-size: 15.5px;
+    max-width: 62ch;
+    margin: 0 0 28px;
+  }
+
+  .promise {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    padding: 22px 24px;
+    display: grid;
+    gap: 16px;
+  }
+  @media (min-width: 560px) {
+    .promise { grid-template-columns: 1fr 1fr; }
+  }
+  .promise-item { display: flex; gap: 12px; }
+  .promise-mark {
+    font-family: "Noto Serif TC", serif;
+    font-size: 19px;
+    color: var(--accent);
+    line-height: 1.5;
+    flex-shrink: 0;
+  }
+  .promise-item h3 { font-size: 15px; margin-bottom: 4px; }
+  .promise-item p { margin: 0; color: var(--ink-muted); font-size: 14px; }
+
+  .module {
+    margin-top: 56px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .module-head {
+    padding: 22px 26px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .module-tag {
+    display: inline-block;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--accent-strong);
+    background: var(--accent-soft);
+    padding: 3px 9px;
+    border-radius: 5px;
+    margin-bottom: 10px;
+  }
+  .module-head h2 { font-size: 22px; margin-bottom: 6px; }
+  .module-head .lede { color: var(--ink-muted); font-size: 14.5px; margin: 0; }
+
+  .module-body { padding: 22px 26px 26px; }
+
+  .not-list {
+    margin: 0 0 26px;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 8px;
+  }
+  .not-list li {
+    font-size: 13.5px;
+    color: var(--ink-muted);
+    padding-left: 18px;
+    position: relative;
+  }
+  .not-list li::before {
+    content: "×";
+    position: absolute;
+    left: 0;
+    color: var(--ink-faint);
+    font-family: "IBM Plex Mono", monospace;
+  }
+
+  .steps { display: grid; gap: 4px; margin-bottom: 22px; }
+  .step {
+    display: grid;
+    grid-template-columns: 30px 1fr;
+    gap: 14px;
+    padding: 13px 0;
+    border-top: 1px solid var(--border);
+  }
+  .step:first-child { border-top: none; }
+  .step-num {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 13px;
+    color: var(--accent);
+    padding-top: 1px;
+  }
+  .step h4 { margin: 0 0 3px; font-size: 14.5px; font-weight: 700; font-family: inherit; }
+  .step p { margin: 0; font-size: 13.5px; color: var(--ink-muted); }
+
+  .callout {
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 13.5px;
+    margin-bottom: 18px;
+    border: 1px solid;
+  }
+  .callout.warn {
+    background: var(--warn-soft);
+    border-color: var(--warn-border);
+    color: var(--warn);
+  }
+  .callout.danger {
+    background: var(--danger-soft);
+    border-color: var(--danger-border);
+    color: var(--danger);
+  }
+  .callout strong { display: block; margin-bottom: 3px; color: inherit; }
+  .callout p { margin: 0; color: inherit; opacity: 0.92; }
+
+  .faq { display: grid; gap: 12px; }
+  .faq-item summary {
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 4px 0;
+    list-style: none;
+  }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary::before {
+    content: "＋";
+    display: inline-block;
+    width: 18px;
+    color: var(--accent);
+    font-family: "IBM Plex Mono", monospace;
+  }
+  .faq-item[open] summary::before { content: "－"; }
+  .faq-item p {
+    margin: 6px 0 0 18px;
+    font-size: 13.5px;
+    color: var(--ink-muted);
+  }
+
+  .safety-grid {
+    display: grid;
+    gap: 18px;
+    margin-top: 18px;
+  }
+  @media (min-width: 560px) {
+    .safety-grid { grid-template-columns: 1fr 1fr; }
+  }
+  .safety-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+  }
+  .safety-card h3 { font-size: 15px; margin-bottom: 8px; }
+  .safety-card ul { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--ink-muted); }
+  .safety-card li { margin-bottom: 6px; }
+
+  .use-panel {
+    margin-top: 56px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 26px;
+  }
+  .use-panel h2 { font-size: 20px; margin-bottom: 12px; }
+  .url-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 14px;
+    margin: 14px 0 18px;
+    flex-wrap: wrap;
+  }
+  .url-box a { text-decoration: none; word-break: break-all; }
+  .use-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; font-size: 14px; }
+  .use-list li { display: flex; gap: 10px; }
+  .use-list .k { color: var(--ink-faint); font-family: "IBM Plex Mono", monospace; font-size: 12px; padding-top: 3px; white-space: nowrap; }
+
+  footer {
+    max-width: 760px;
+    margin: 40px auto 0;
+    padding: 0 24px;
+    color: var(--ink-faint);
+    font-size: 12.5px;
+  }
+</style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<nav class="nav">
+  <div class="nav-inner">
+    <span class="wordmark">PharmaNext 工具包</span>
+    <div class="navlinks">
+      <a href="#overview">總覽</a>
+      <a href="#module-ocr">模組一</a>
+      <a href="#module-inventory">模組二</a>
+      <a href="#safety">安全與同意</a>
+      <a href="#use">立即使用</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <section id="overview" class="hero">
+    <p class="eyebrow">兩週試用版 · 藥局操作說明</p>
+    <h1>兩個外掛小工具，幫你少打幾個字、少漏看幾個數字</h1>
+    <p class="sub">
+      這是兩支獨立的輔助工具，跟藥局原本使用的系統並存、不取代、不連接。一支幫忙讀處方照片、整理成表格；一支幫忙比對進銷存數字、抓出批號異常。使用前，請先看過下面的說明。
+    </p>
+
+    <div class="promise">
+      <div class="promise-item">
+        <span class="promise-mark">一</span>
+        <div>
+          <h3>AI 只建議，人來決定</h3>
+          <p>辨識結果與異常提示一律僅供參考，最終要不要採用、怎麼處理，都由藥師核對後決定。</p>
+        </div>
+      </div>
+      <div class="promise-item">
+        <span class="promise-mark">二</span>
+        <div>
+          <h3>不動原本的系統</h3>
+          <p>兩支工具完全獨立運作，不讀取、不寫入、不連接藥局既有的 POS／調劑系統。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="module-ocr" class="module">
+    <div class="module-head">
+      <span class="module-tag">模組一</span>
+      <h2>AI OCR 處方輔助登打</h2>
+      <p class="lede">拍一張處方照片，AI 讀出藥名、劑量、天數，核對後自己抄進原本的系統。</p>
+    </div>
+    <div class="module-body">
+      <ul class="not-list">
+        <li>不會自動把資料寫進藥局原本的系統，一定要人工抄寫</li>
+        <li>健保代碼候選只是參考比對，不是正式來源</li>
+        <li>看不清楚的欄位會刻意留白，不會用猜的</li>
+      </ul>
+
+      <div class="steps">
+        <div class="step">
+          <span class="step-num mono">01</span>
+          <div><h4>拍照或選擇照片</h4><p>用相機直接拍，或從相簿選一張已拍好的處方。</p></div>
+        </div>
+        <div class="step">
+          <span class="step-num mono">02</span>
+          <div><h4>決定是否保留照片</h4><p>只有在領藥時已口頭告知病患並取得同意，才勾選「同意保留」。</p></div>
+        </div>
+        <div class="step">
+          <span class="step-num mono">03</span>
+          <div><h4>開始辨識</h4><p>幾秒內列出照片上每一項藥品：藥名、劑量／用法、天數／總量。</p></div>
+        </div>
+        <div class="step">
+          <span class="step-num mono">04</span>
+          <div><h4>核對並修改</h4><p>每一格都能直接編輯，對照原始照片修正，這一步不能省略。</p></div>
+        </div>
+        <div class="step">
+          <span class="step-num mono">05</span>
+          <div><h4>抄寫進原本的系統</h4><p>確認無誤後，自己謄寫進藥局既有系統，工具本身不會送出資料。</p></div>
+        </div>
+      </div>
+
+      <div class="callout danger">
+        <strong>⚠ 此為 AI 輔助建議，請核對後再登打進系統，不可直接採信。</strong>
+      </div>
+
+      <div class="faq">
+        <details class="faq-item">
+          <summary>辨識結果有些欄位是空的？</summary>
+          <p>正常現象。AI 看不清楚時會刻意留白，不會亂猜，請對照照片手動填寫。</p>
+        </details>
+        <details class="faq-item">
+          <summary>一次可以辨識好幾張處方嗎？</summary>
+          <p>目前一次只能上傳一張，多張處方請分次上傳、分次核對。</p>
+        </details>
+        <details class="faq-item">
+          <summary>照片會存到哪裡？</summary>
+          <p>沒勾選同意保留的話，辨識完立刻捨棄，不留下任何檔案；勾選同意的，加密保留 30 天後自動刪除。</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="module-inventory" class="module">
+    <div class="module-head">
+      <span class="module-tag">模組二</span>
+      <h2>管制藥品進銷存平衡防錯</h2>
+      <p class="lede">手動輸入期初、進貨、銷貨、實際結存，系統自動比對，提早抓出對不上的地方。</p>
+    </div>
+    <div class="module-body">
+      <ul class="not-list">
+        <li>不是健保或食藥署（CDMIS）的正式申報系統，不會產生法定申報格式</li>
+        <li>不會自動判斷「這筆一定有問題」，只負責提醒</li>
+        <li>不會連接或修改藥局原本的 POS／調劑系統</li>
+      </ul>
+
+      <div class="steps">
+        <div class="step">
+          <span class="step-num mono">01</span>
+          <div><h4>輸入盤點資料</h4><p>藥品名稱、批號、盤點日期、期初庫存、本期進貨、本期銷貨、實際結存。</p></div>
+        </div>
+        <div class="step">
+          <span class="step-num mono">02</span>
+          <div><h4>存草稿或確認送出</h4><p>還沒填完先存草稿；確認送出前，四個數字欄位都要填齊，系統才能正確比對。</p></div>
+        </div>
+        <div class="step">
+          <span class="step-num mono">03</span>
+          <div><h4>查看異常清單</h4><p>應結存＝期初＋進貨－銷貨，跟實際結存對不上會被列出，並標明差額。</p></div>
+        </div>
+        <div class="step">
+          <span class="step-num mono">04</span>
+          <div><h4>核對批號示警</h4><p>「批號重複」提醒可能重複輸入；「批號跳號」提醒序號中間可能漏登。</p></div>
+        </div>
+        <div class="step">
+          <span class="step-num mono">05</span>
+          <div><h4>下載 Excel 對照</h4><p>匯出一般 Excel 供核對或謄寫進 CDMIS，這不是法定申報檔案本身。</p></div>
+        </div>
+      </div>
+
+      <div class="callout danger">
+        <strong>⚠ 此清單僅供參考，請人工核對後再處理，不作為法定申報依據。</strong>
+      </div>
+
+      <div class="faq">
+        <details class="faq-item">
+          <summary>期初／進貨／銷貨可以先留白嗎？</summary>
+          <p>存草稿時可以，系統先當 0 處理；但確認送出前這四格都必須填寫。</p>
+        </details>
+        <details class="faq-item">
+          <summary>送出後打錯了怎麼辦？</summary>
+          <p>已送出的紀錄不能自行刪除或修改（刻意設計，避免核對紀錄被誤刪），請跟窗口反應協助處理。草稿階段的紀錄可以自行刪除重打。</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="safety" style="margin-top: 56px;">
+    <p class="eyebrow">使用前必看</p>
+    <h2 style="font-size: 20px; margin-bottom: 4px;">安全與同意</h2>
+    <p style="color: var(--ink-muted); font-size: 14px; margin: 8px 0 0;">兩個模組處理的資料性質不同，同意方式也不一樣。</p>
+
+    <div class="safety-grid">
+      <div class="safety-card">
+        <h3>模組一：處方照片</h3>
+        <ul>
+          <li>照片可能拍到病患姓名、病歷號等個資，屬於敏感資料</li>
+          <li>預設辨識完立即捨棄，不留下任何紀錄</li>
+          <li>需要保留時，須先於領藥時口頭告知病患並取得同意（不需簽名）</li>
+          <li>保留的照片加密存放 30 天，期滿自動刪除，也可隨時要求提前刪除</li>
+        </ul>
+      </div>
+      <div class="safety-card">
+        <h3>模組二：進銷存資料</h3>
+        <ul>
+          <li>藥品批號、庫存數量等業務資料，不含病患個資</li>
+          <li>隱私風險低，不需要另外簽署同意書</li>
+          <li>仍屬測試階段的輔助工具，正式紀錄以既有系統與 CDMIS 申報為準</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="use" class="use-panel">
+    <h2>立即使用</h2>
+    <div class="url-box">
+      <a href="https://pharmanext-a.vercel.app" target="_blank" rel="noopener">pharmanext-a.vercel.app</a>
+      <span style="color: var(--ink-faint); font-size: 12px;">共用密碼登入</span>
+    </div>
+    <ul class="use-list">
+      <li><span class="k">帳號</span><span>不做個人帳號系統，全藥局共用一組密碼，跟窗口索取，請勿外流給不相關的人。</span></li>
+      <li><span class="k">裝置</span><span>手機、平板、電腦的瀏覽器都可以，建議用手機直接拍照上傳最方便。</span></li>
+      <li><span class="k">階段</span><span>目前是兩週試用版，操作上若卡住或有建議，直接跟窗口反應即可。</span></li>
+    </ul>
+  </section>
+
+  <footer>
+    PharmaNext 兩週外掛工具包 · 測試用輔助工具，非正式醫療系統
+  </footer>
+</main>
